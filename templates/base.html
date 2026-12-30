@@ -1,0 +1,56 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='vendor/tabler/icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro guides() -%}
+<a id="guideLink" data-local href="{{ url_for('guide', guide_type='user', lang=lang) }}" target="_blank" rel="noopener">{{ icon('book') }}<span data-i18n="guide">操作指南</span></a>
+<a id="legalLink" data-local href="{{ url_for('guide', guide_type='legal', lang=lang) }}" target="_blank" rel="noopener">{{ icon('shield-check') }}<span data-i18n="legal">免责声明</span></a>
+{%- endmacro %}
+<!doctype html>
+<html lang="{{ 'zh-CN' if lang == 'zh-Hans' else lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>医典经纬 MedicaWeave</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/medicaweave.svg') }}">
+  <script>
+    try {
+      const theme = localStorage.getItem('medicaweave_theme');
+      document.documentElement.dataset.bsTheme = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    } catch { document.documentElement.dataset.bsTheme = 'light'; }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler/tabler.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block styles %}{% endblock %}
+  <script defer src="{{ url_for('static', filename='vendor/tabler/tabler.min.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/common.js') }}"></script>
+</head>
+<body data-page="{{ page }}" data-initial-lang="{{ lang }}">
+  <header class="navbar mw-top">
+    <a class="mw-brand" data-local href="{{ url_for('login' if page == 'login' else 'welcome', lang=lang) }}">
+      <img src="{{ url_for('static', filename='images/medicaweave.svg') }}" width="40" height="40" alt="">
+      <span><strong data-i18n="brand">医典经纬</strong><small>MedicaWeave</small></span>
+    </a>
+    {% if page != 'login' %}
+    <nav class="mw-nav">
+      <a id="backLink" data-local href="{{ url_for('welcome', lang=lang) }}" {% if page=='welcome' %}aria-current="page"{% endif %}>{{ icon('home') }}<span data-i18n="home">首页</span></a>
+      <a data-local href="{{ url_for('chat_ui_page', lang=lang) }}" {% if page=='chat' %}aria-current="page"{% endif %}>{{ icon('message-chatbot') }}<span data-i18n="chat">智能问答</span></a>
+    </nav>
+    {% endif %}
+    <div class="dropdown ms-auto">
+      <button type="button" class="mw-action" data-bs-toggle="dropdown" aria-expanded="false" data-label="language">
+        {{ icon('world') }}<span id="langName">简体中文</span>{{ icon('chevron-down') }}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        {% for code,name in [('zh-Hans','简体中文'),('zh-Hant','繁體中文'),('en','English')] %}
+        <button type="button" class="dropdown-item lang-btn" lang="{{ code }}" data-lang="{{ code }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <button class="mw-action" type="button" id="themeToggle" data-label="theme">{{ icon('moon') }}{{ icon('sun') }}</button>
+    {% if page != 'login' %}
+    <a class="mw-action logout-link" data-local href="{{ url_for('logout', lang=lang) }}" data-label="logout">{{ icon('logout') }}<span data-i18n="logout">退出</span></a>
+    {% endif %}
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>
